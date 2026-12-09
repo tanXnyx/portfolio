@@ -1,36 +1,92 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# Tanmay Kumar Swain — Starberry Dusk Portfolio
 
-## Getting Started
+Personal developer portfolio for **Tanmay Kumar Swain** (`tanXnyx`) — Software & Platform Engineer, Platform Development Engineering Intern at Deloitte India, and IEEE OAIC 2026 research author.
 
-First, run the development server:
+**Live Site:** https://tanmay-portfolio-blond.vercel.app
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+---
+
+## Overview
+
+Built with **Next.js 16 (App Router)** and **React 19** in pure JavaScript (`.js`/`.jsx`), pairing an interactive **Three.js / React Three Fiber** centerpiece with scroll-reactive 2D canvas effects, structured UI motion, and hardened API routes.
+
+### Key Highlights
+- **3D Crescent Moon Diorama (`StarberryScene`):** Interactive React Three Fiber crescent moon with faceted 5-point pastel star crystals that jump to `#projects`, OrbitControls, seasonal color palettes, and an accessible SVG fallback when WebGL is unavailable or reduced motion is preferred.
+- **Seasonal Anime Sky (`AnimeSkyLayer` & `MotionShell`):** Full-viewport 2D canvas with twinkling stars, scroll-triggered shooting stars, star click-sparks (`ClickSpark`), and scroll-velocity particles that switch automatically by season (**Spring** sakura petals, **Summer** fireflies, **Autumn** maple leaves, **Winter** snowfall) with a manual preview toggle.
+- **Filterable Works & Modals (`ProjectsBento`):** Category filters (`All`, `Platform & AI`, `Full-Stack`, `Systems & ML`) with keyboard-accessible detail modals covering `LogTriage AI`, `Campus Food Sustainability`, `C++20 TCP Network Transfer Engine`, and `Cab Telemetry & Booking Portal`, plus optional MongoDB-backed entries.
+- **Skills Matrix & Career Timeline (`SkillsMatrix`, `ExperienceTimeline`):** GPU-composited progress indicators and a scroll-linked career/education timeline.
+- **Smart Navigation & Reload Restoration (`Navbar`):** Floating navigation bar that tracks active sections, restores section scroll position on page reload, and adapts the Resume action automatically via `GET /api/resume?meta=1` (`Resume` PDF download when available locally or in MongoDB, or `Request Resume` scrolling to `#contact` when no public PDF is deployed).
+- **Hardened APIs & Feature-Flagged Admin (`src/proxy.js`, `next.config.mjs`):** Strict security headers (`CSP`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`), contact form rate-limiting + Zod validation + honeypot (`/api/contact`), and a disabled-by-default `/admin` upload studio that returns `404` unless `ENABLE_ADMIN_STUDIO=true` is explicitly configured with `ADMIN_SECRET` and `MONGODB_URI`.
+
+---
+
+## Tech Stack
+
+- **Framework & Runtime:** Next.js `16.4.6` (App Router), React `19.3.0`, Node.js runtime API routes
+- **3D & Motion:** Three.js, `@react-three/fiber`, `@react-three/drei`, `motion`
+- **Styling & Typography:** Tailwind CSS `3.4.17`, local Fontsource (`Fraunces`, `Plus Jakarta Sans`, `JetBrains Mono`), `lucide-react`
+- **Validation & Persistence:** `zod`, `mongodb` (optional — portfolio works without a database)
+
+---
+
+## Project Structure
+
+```text
+src/
+├── proxy.js                         # Returns HTTP 404 on /admin* unless ENABLE_ADMIN_STUDIO=true
+├── app/
+│   ├── layout.jsx                   # Root layout, metadata, local Fontsource fonts
+│   ├── page.jsx                     # Main landing page sections & footer
+│   ├── admin/                       # Optional secret-gated resume & highlight studio
+│   └── api/
+│       ├── contact/route.js         # Rate-limited & Zod-validated contact endpoint
+│       ├── items/route.js           # Optional MongoDB portfolio highlights endpoint
+│       └── resume/route.js          # Metadata check & PDF stream endpoint
+├── components/
+│   ├── canvas/StarberryScene.jsx    # Three.js crescent moon + star crystals + SVG fallback
+│   ├── ui/                          # AnimeSkyLayer, MotionShell, BlurText, ClickSpark, Magnet, SpotlightCard
+│   ├── Navbar.jsx                   # Floating nav, section snap restoration, Resume fallback CTA
+│   ├── Hero.jsx
+│   ├── ProjectsBento.jsx
+│   ├── SkillsMatrix.jsx
+│   ├── ExperienceTimeline.jsx
+│   ├── ContactSection.jsx
+│   └── AdminStudioClient.jsx
+├── data/portfolioData.js            # Profile info, projects, skills, and experience data
+└── lib/
+    ├── mongodb.js                   # Pooled MongoDB client & timing-safe admin secret check
+    ├── season.js                    # Seasonal detection & palette helpers
+    └── security.js                  # Client IP extraction, rate limiter, same-origin checks
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+---
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+## Running Locally
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### 1. Install dependencies & start dev server
 
-## Learn More
+```bash
+npm install
+npm run dev
+```
 
-To learn more about Next.js, take a look at the following resources:
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### 2. Useful scripts
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+npm run lint     # Run ESLint across the codebase
+npm run build    # Production webpack build
+npm run start    # Serve production build locally
+```
 
-## Deploy on Vercel
+### 3. Optional Environment Variables (`.env.local`)
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Copy `.env.example` to `.env.local` only if you want to enable MongoDB persistence and `/admin` uploads locally (keep `.env.local` and `public/resume.pdf` untracked — both are ignored by `.gitignore`):
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Variable | Purpose |
+| --- | --- |
+| `MONGODB_URI` | MongoDB connection string for resume & highlight storage |
+| `MONGODB_DB` | Database name (defaults to `portfolio`) |
+| `ADMIN_SECRET` | Secret sent in `x-admin-secret` / Bearer header for `/admin` writes |
+| `ENABLE_ADMIN_STUDIO` | Set to `"true"` locally to enable `/admin`, `POST /api/resume`, and `/api/items` writes (returns `404` when unset) |
